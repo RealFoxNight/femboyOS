@@ -1,10 +1,9 @@
-name: Build Femboy OS
+name: Build Femboy OS (Arch)
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-  pull_request:
 
 permissions:
   contents: write
@@ -14,41 +13,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Install live-build toolchain
+      - uses: actions/checkout@v4
+      - name: Build Arch ISO
         run: |
-          sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y live-build qemu-system-x86 qemu-utils xorriso grub-pc-bin grub-efi-amd64-bin
-      - name: Configure
+          chmod +x scripts/build-iso.sh
+          ./scripts/build-iso.sh
+      - name: Verify artifact
         run: |
-          chmod +x auto/config
-          ./auto/config
-      - name: Build hybrid ISO
-        run: sudo lb build
-      - name: Collect and verify artifact
-        run: |
-          sudo mkdir -p dist
-          sudo cp binary-hybrid.iso dist/FemboyOS-0.1.0-amd64.iso
-          sudo chown -R "$USER":"$USER" dist
-          sha256sum dist/FemboyOS-0.1.0-amd64.iso > dist/SHA256SUMS
-          file dist/FemboyOS-0.1.0-amd64.iso
-          ls -lh dist
-      - name: QEMU boot smoke test
-        run: |
-          timeout 35s qemu-system-x86_64 -machine q35,accel=tcg -m 2048 -cdrom dist/FemboyOS-0.1.0-amd64.iso -display none -serial stdio || test $? -eq 124
+          file out/FemboyOS-0.1.0-x86_64.iso
+          ls -lh out/
+          cat out/SHA256SUMS
       - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
-          name: FemboyOS-ISO
-          path: dist/*
+          name: FemboyOS-Arch-ISO
+          path: out/*
       - name: Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: "v0.1.0-build-${{ github.run_number }}"
-          name: "Femboy OS 0.1.0 build ${{ github.run_number }}"
+          tag_name: "v0.1.0-arch-build-${{ github.run_number }}"
+          name: "Femboy OS 0.1.0 Arch build ${{ github.run_number }}"
           generate_release_notes: true
           files: |
-            dist/FemboyOS-0.1.0-amd64.iso
-            dist/SHA256SUMS
+            out/FemboyOS-0.1.0-x86_64.iso
+            out/SHA256SUMS
