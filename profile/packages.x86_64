@@ -42,3 +42,8 @@ bluez-utils
 git
 qemu-guest-agent
 spice-vdagent
+
+nvidia
+nvidia-utils
+lib32-nvidia-utils
+egl-wayland
