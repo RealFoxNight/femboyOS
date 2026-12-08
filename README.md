@@ -1,55 +1,50 @@
 # 🦋 Femboy OS
 
-A cute, customizable Debian-based desktop Linux distribution.
+**Arch Linux based. Hyprland powered. Cute by design.**
 
-**Status:** 0.1.0 Butterfly — early development.
+Femboy OS is a custom Arch-based Linux distribution. The base system is Arch Linux; the graphical session uses **Hyprland**, a dynamic Wayland compositor/window manager.
 
-## Foundation
+## First target
 
-Femboy OS now uses **Debian 13 (Trixie) + Debian live-build** as its Linux base. Debian's live-build is used to generate Debian-based live images and supports hybrid ISO images suitable for physical media and virtual machines. citeturn573657search0turn573657search9
-
-The first desktop target is XFCE because it gives us a stable, lightweight base while we build the custom Femboy OS shell on top.
-
-Included in the first foundation:
-- XFCE desktop
-- LightDM
-- NetworkManager
+- Arch Linux base
+- x86_64
+- Hyprland window manager/compositor
+- Waybar
+- Wofi application launcher
+- Kitty terminal
+- Mako notifications
 - PipeWire/WirePlumber
-- Firefox ESR
-- QEMU/VM guest integration
-- Papirus icons and Noto fonts
-- Femboy OS branding and butterfly wallpaper
-- BIOS/UEFI-friendly hybrid ISO
-- GitHub Actions build + QEMU smoke test
+- NetworkManager + Bluetooth
+- Thunar file manager
+- Firefox
+- Papirus icons + Noto fonts
+- Custom Femboy OS wallpaper/branding
+- BIOS + UEFI bootable ISO
+- GitHub Actions ISO build
+- SHA256 checksum
 
 ## Build
 
-On Debian/Ubuntu:
+Run on a Linux host with Docker:
 
 ```bash
-sudo apt update
-sudo apt install live-build qemu-system-x86 qemu-utils xorriso
-make build
+chmod +x scripts/build-iso.sh
+./scripts/build-iso.sh
 ```
 
-Output: `dist/FemboyOS-0.1.0-amd64.iso`
+Output: `out/FemboyOS-0.1.0-x86_64.iso`
 
 ## Roadmap
 
-- [x] Debian base
-- [x] Live ISO build
-- [x] XFCE desktop
-- [x] Femboy OS branding
-- [x] CI build
-- [ ] Custom Femboy OS Shell
+- [x] Arch base
+- [x] Hyprland window manager
+- [x] Waybar / Wofi / Kitty
+- [x] Network/audio foundations
+- [x] Branded ISO
+- [ ] Femboy OS Shell
 - [ ] Custom Settings Center
 - [ ] Theme engine
 - [ ] App Store
-- [ ] Custom installer
-- [ ] Dedicated theme/wallpaper packs
-- [ ] VMware/OVA artifact
-- [ ] Stable 1.0
-
-## License
-
-Licensing for custom code/assets and third-party components will be documented as the project grows.
+- [ ] Graphical installer
+- [ ] VMware/OVA image
+- [ ] First stable release
