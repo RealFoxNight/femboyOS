@@ -1,0 +1,8 @@
+NAME="Femboy OS"
+PRETTY_NAME="Femboy OS"
+ID=femboyos
+ID_LIKE=arch
+VERSION_ID="0.1.0"
+VERSION="0.1.0 (Butterfly)"
+HOME_URL="https://github.com/RealFoxNight/femboyOS"
+SUPPORT_URL="https://github.com/RealFoxNight/femboyOS/issues"
