@@ -1,52 +1,54 @@
-name: Build and Release femboyOS
+name: Build Femboy OS
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: write
 
 jobs:
-  build-x86_64:
+  build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 90
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Log in to GitHub Container Registry
-      uses: docker/login-action@v2
-      with:
-        registry: ghcr.io
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
-
-    - name: Pull the Buildenv Docker image
-      run: docker pull ghcr.io/${{ github.repository_owner }}/femboyos-buildenv:latest
-
-    - name: Compile femboyOS
-      run: docker run --rm -v ${{ github.workspace }}:/root/env ghcr.io/${{ github.repository_owner }}/femboyos-buildenv:latest make build-x86_64
-
-    - name: Chown dist dir
-      run: sudo chown -R $USER:$USER dist
-
-    - name: Compile Hashes
-      run: |
-        sha256sum dist/x86_64/femboyOS.iso | sed 's|dist/x86_64/||' > dist/x86_64/sha256sums.txt
-        sha256sum dist/x86_64/femboyOS.bin | sed 's|dist/x86_64/||' >> dist/x86_64/sha256sums.txt
-
-
-    - name: Make release
-      uses: softprops/action-gh-release@v2.1.0
-      with:
-        tag_name: "build-${{ github.sha }}"
-        name: "femboyOS Build from Commit ${{ github.sha }}"
-        body: |
-          This release was built from commit `${{ github.sha }}`.
-          View the changes here: https://github.com/${{ github.repository }}/commit/${{ github.sha }}
-        files: |
-          dist/x86_64/femboyOS.bin
-          dist/x86_64/femboyOS.iso
-          dist/x86_64/sha256sums.txt
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install live-build toolchain
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y live-build qemu-system-x86 qemu-utils xorriso grub-pc-bin grub-efi-amd64-bin
+      - name: Configure
+        run: |
+          chmod +x auto/config
+          ./auto/config
+      - name: Build hybrid ISO
+        run: sudo lb build
+      - name: Collect and verify artifact
+        run: |
+          sudo mkdir -p dist
+          sudo cp binary-hybrid.iso dist/FemboyOS-0.1.0-amd64.iso
+          sudo chown -R "$USER":"$USER" dist
+          sha256sum dist/FemboyOS-0.1.0-amd64.iso > dist/SHA256SUMS
+          file dist/FemboyOS-0.1.0-amd64.iso
+          ls -lh dist
+      - name: QEMU boot smoke test
+        run: |
+          timeout 35s qemu-system-x86_64 -machine q35,accel=tcg -m 2048 -cdrom dist/FemboyOS-0.1.0-amd64.iso -display none -serial stdio || test $? -eq 124
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: FemboyOS-ISO
+          path: dist/*
+      - name: Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v0.1.0-build-${{ github.run_number }}"
+          name: "Femboy OS 0.1.0 build ${{ github.run_number }}"
+          generate_release_notes: true
+          files: |
+            dist/FemboyOS-0.1.0-amd64.iso
+            dist/SHA256SUMS
